@@ -638,11 +638,11 @@ function resetBall() {
 }
 
 function movePaddles() {
-  if (keys.w || keys.arrowup) {
+  if (keys.w) {
     player.y -= player.speed;
   }
 
-  if (keys.s || keys.arrowdown) {
+  if (keys.s) {
     player.y += player.speed;
   }
 
