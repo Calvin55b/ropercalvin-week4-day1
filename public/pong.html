@@ -1,123 +1,165 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- CHANGED: Updated page title -->
-    <title>Pong Arena</title>
-
-    <link rel="stylesheet" href="style.css">
-    <script src="config.js" defer></script>
-    <script type="module" defer>
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const playerName = document.getElementById("playerName");
-
-        onAuthStateChanged(auth, (user) => {
-            playerName.textContent = user?.email || "PLAYER";
-        });
-    </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pong Arena</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="config.js" defer></script>
 </head>
 <body>
-    <main class="app-shell">
+  <main class="app-shell">
+    <div class="topbar">
+      <span class="brand">PONG ARENA</span>
+      <span id="coinBalance" class="coin-balance">◈ 0</span>
+    </div>
 
-        <!-- CHANGED: Added main menu screen -->
-        <section id="menuScreen" class="screen active" aria-labelledby="gameTitle">
-            <h1 id="gameTitle">PONG ARENA</h1>
-            <p class="subtitle">Classic Pong with a growing challenge</p>
+    <section id="menuScreen" class="screen active">
+      <h1>PONG ARENA</h1>
+      <p class="subtitle">Classic Pong with a growing challenge</p>
 
-            <!-- CHANGED: Added menu buttons -->
-            <div class="menu-buttons">
-                <button class="menu-button primary" data-screen="gameScreen">
-                    START
-                </button>
+      <div class="menu-buttons">
+        <button class="menu-button primary" data-screen="gameScreen">START</button>
+        <button class="menu-button" data-screen="upgradesScreen">UPGRADES</button>
+        <button class="menu-button" data-screen="leaderboardScreen">LEADER BOARD</button>
+        <button class="menu-button" data-screen="customizationScreen">CUSTOMIZATION</button>
+      </div>
 
-                <button class="menu-button" data-screen="upgradesScreen">
-                    UPGRADES
-                </button>
+      <p id="cloudStatus" class="status-line">LOCAL PROFILE READY</p>
+    </section>
 
-                <button class="menu-button" data-screen="leaderboardScreen">
-                    LEADER BOARD
-                </button>
+    <section id="gameScreen" class="screen game-screen">
+      <div class="game-header">
+        <button class="small-button" data-screen="menuScreen">MENU</button>
+        <h2>PONG ARENA</h2>
+        <button id="restartButton" class="small-button">RESTART</button>
+      </div>
 
-                <button class="menu-button" data-screen="customizationScreen">
-                    CUSTOMIZATION
-                </button>
-            </div>
-        </section>
+      <div class="setup-panel">
+        <label>
+          MODE
+          <select id="modeSelect">
+            <option value="cpu">ONE PLAYER</option>
+            <option value="local">TWO PLAYER</option>
+          </select>
+        </label>
 
-        <!-- CHANGED: Added game screen -->
-        <section id="gameScreen" class="screen" aria-labelledby="gameHeading">
-            <div class="game-header">
-                <button class="small-button" data-screen="menuScreen">
-                    MENU
-                </button>
+        <label id="difficultyWrap">
+          CPU
+          <select id="difficultySelect"></select>
+        </label>
 
-                <h2 id="gameHeading">PONG ARENA</h2>
+        <label>
+          FIRST TO
+          <select id="matchLength">
+            <option value="5">5</option>
+            <option value="7">7</option>
+            <option value="11">11</option>
+          </select>
+        </label>
+      </div>
 
-                <button id="restartButton" class="small-button">
-                    RESTART
-                </button>
-            </div>
+      <div class="scoreboard">
+        <div>
+          <span id="leftLabel">PLAYER 1</span>
+          <strong id="playerScore">0</strong>
+        </div>
 
-            <div class="scoreboard" aria-live="polite">
-                <div>
-                    <span id="playerName">PLAYER</span>
-                    <strong id="playerScore">0</strong>
-                </div>
+        <div>
+          <span id="rightLabel">CPU</span>
+          <strong id="computerScore">0</strong>
+        </div>
+      </div>
 
-                <div>
-                    <span>COMPUTER</span>
-                    <strong id="computerScore">0</strong>
-                </div>
-            </div>
+      <canvas id="gameCanvas" width="900" height="500" aria-label="Pong game"></canvas>
 
-            <canvas id="gameCanvas" width="900" height="500"></canvas>
+      <p id="instructions" class="instructions">
+        PLAYER 1:
+        <kbd>W</kbd>
+        <kbd>S</kbd>
+        or
+        <kbd>↑</kbd>
+        <kbd>↓</kbd>
+      </p>
+    </section>
 
-            <p class="instructions">
-                Move with <kbd>W</kbd> and <kbd>S</kbd>.
-                The ball speeds up after every paddle hit.
-            </p>
-        </section>
+    <section id="upgradesScreen" class="screen info-screen">
+      <div class="screen-heading">
+        <button class="small-button" data-screen="menuScreen">MENU</button>
+        <h2>UPGRADES</h2>
+        <span class="coin-balance">◈ <span class="coin-value">0</span></span>
+      </div>
 
-        <!-- CHANGED: Added upgrades placeholder screen -->
-        <section id="upgradesScreen" class="screen info-screen">
-            <h2>UPGRADES</h2>
-            <p>Upgrade options will appear here in a future version.</p>
+      <p>Spend coins on permanent player improvements.</p>
+      <div id="upgradeGrid" class="card-grid"></div>
+    </section>
 
-            <button class="menu-button" data-screen="menuScreen">
-                BACK TO MENU
-            </button>
-        </section>
+    <section id="customizationScreen" class="screen info-screen">
+      <div class="screen-heading">
+        <button class="small-button" data-screen="menuScreen">MENU</button>
+        <h2>CUSTOMIZATION</h2>
+        <span class="coin-balance">◈ <span class="coin-value">0</span></span>
+      </div>
 
-        <!-- CHANGED: Added leaderboard placeholder screen -->
-        <section id="leaderboardScreen" class="screen info-screen">
-            <h2>LEADER BOARD</h2>
-            <p>Your best scores will be displayed here in a future version.</p>
+      <div class="custom-tabs">
+        <button class="tab active" data-custom-tab="balls">BALLS</button>
+        <button class="tab" data-custom-tab="paddles">PADDLES</button>
+        <button class="tab" data-custom-tab="arenas">ARENAS</button>
+      </div>
 
-            <button class="menu-button" data-screen="menuScreen">
-                BACK TO MENU
-            </button>
-        </section>
+      <div id="customizationGrid" class="card-grid"></div>
 
-        <!-- CHANGED: Added customization placeholder screen -->
-        <section id="customizationScreen" class="screen info-screen">
-            <h2>CUSTOMIZATION</h2>
-            <p>
-                Paddle, ball, and arena customization will appear here
-                in a future version.
-            </p>
+      <div class="difficulty-card">
+        <h3>CPU DIFFICULTY</h3>
+        <p>Higher difficulty increases challenge and rewards.</p>
+        <select id="customDifficultySelect"></select>
+      </div>
+    </section>
 
-            <button class="menu-button" data-screen="menuScreen">
-                BACK TO MENU
-            </button>
-        </section>
-    </main>
+    <section id="leaderboardScreen" class="screen info-screen">
+      <div class="screen-heading">
+        <button class="small-button" data-screen="menuScreen">MENU</button>
+        <h2>LEADER BOARD</h2>
+        <span class="coin-balance">◈ <span class="coin-value">0</span></span>
+      </div>
 
-    <script src="pong.js"></script>
+      <div class="leader-tabs">
+        <button class="tab active" data-stat="highestScore">HIGHEST SCORE</button>
+        <button class="tab" data-stat="wins">MOST WINS</button>
+        <button class="tab" data-stat="winRate">WIN RATE</button>
+        <button class="tab" data-stat="coins">MOST COINS</button>
+        <button class="tab" data-stat="twoPlayerWins">2P WINS</button>
+      </div>
+
+      <div id="leaderboardState" class="status-line">
+        Loading records...
+      </div>
+
+      <div id="leaderboardTable" class="leaderboard-table"></div>
+      <div id="myStats" class="stats-panel"></div>
+    </section>
+
+    <div id="toast" class="toast" role="status"></div>
+
+    <div id="matchModal" class="modal" hidden>
+      <div class="modal-card">
+        <h2>MATCH COMPLETE</h2>
+        <p id="matchSummary"></p>
+        <p id="matchCoins" class="reward-text"></p>
+
+        <div class="modal-actions">
+          <button id="rematchButton" class="menu-button primary">
+            REMATCH
+          </button>
+
+          <button id="modalMenuButton" class="menu-button">
+            RETURN TO MENU
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="pong.js"></script>
 </body>
 </html>

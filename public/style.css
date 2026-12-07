@@ -1,265 +1,482 @@
 :root {
-    /* CHANGED: Arcade-style font and dark purple background */
-    font-family: "Trebuchet MS", Arial, Helvetica, sans-serif;
-    color: #ffffff;
-    background: #09051a;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  color: #fff;
+  background: #09051a;
+
+  --cyan: #00eaff;
+  --pink: #ff2bd6;
+  --green: #8dff3f;
+  --panel: rgba(13, 12, 43, 0.94);
 }
 
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 body {
-    margin: 0;
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
 
-    /* CHANGED: Added neon grid arcade background */
-    overflow-x: hidden;
-    background:
-        linear-gradient(rgba(10, 5, 31, 0.82), rgba(10, 5, 31, 0.94)),
-        repeating-linear-gradient(
-            0deg,
-            transparent 0 39px,
-            rgba(0, 234, 255, 0.12) 40px
-        ),
-        repeating-linear-gradient(
-            90deg,
-            transparent 0 39px,
-            rgba(0, 234, 255, 0.12) 40px
-        ),
-        radial-gradient(circle at 50% 20%, #273476, #09051a 68%);
+  background:
+    linear-gradient(
+      rgba(10, 5, 31, 0.82),
+      rgba(10, 5, 31, 0.94)
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 39px,
+      rgba(0, 234, 255, 0.12) 40px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 39px,
+      rgba(0, 234, 255, 0.12) 40px
+    ),
+    radial-gradient(
+      circle at 50% 20%,
+      #273476,
+      #09051a 68%
+    );
 }
 
 .app-shell {
-    /* CHANGED: Allows decorative arcade elements */
-    position: relative;
-
-    width: min(94vw, 1000px);
-    min-height: 620px;
-    display: grid;
-    place-items: center;
-    padding: 28px;
+  width: min(96vw, 1080px);
+  min-height: 100vh;
+  margin: auto;
+  padding: 20px 24px;
+  position: relative;
 }
 
-/* CHANGED: Added neon decorative shapes in the corners */
-.app-shell::before,
-.app-shell::after {
-    content: "";
-    position: fixed;
-    width: 180px;
-    height: 180px;
-    border: 3px solid #ff2bd6;
-    opacity: 0.45;
-    transform: rotate(45deg);
-    pointer-events: none;
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #a8bad0;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
 }
 
-.app-shell::before {
-    top: -95px;
-    left: -75px;
-    box-shadow: 0 0 30px #ff2bd6;
+.brand {
+  color: var(--cyan);
+  text-shadow: 0 0 10px var(--cyan);
 }
 
-.app-shell::after {
-    right: -75px;
-    bottom: -95px;
-    border-color: #8dff3f;
-    box-shadow: 0 0 30px #8dff3f;
+.coin-balance {
+  color: #ffe45e;
+  font-weight: bold;
+  text-shadow: 0 0 10px #f5a900;
+  white-space: nowrap;
 }
 
 .screen {
-    display: none;
-    width: 100%;
-    text-align: center;
+  display: none;
+  width: 100%;
+  padding: 42px 0;
+  text-align: center;
 }
 
 .screen.active {
-    display: block;
+  display: block;
 }
 
 h1,
-h2 {
-    letter-spacing: 0.12em;
-    margin: 0 0 12px;
+h2,
+h3 {
+  letter-spacing: 0.12em;
+  margin: 0 0 12px;
 }
 
-/* CHANGED: Added pink and blue arcade glow to title */
 h1 {
-    color: #ffffff;
-    font-size: clamp(2.5rem, 8vw, 5.5rem);
-    text-shadow:
-        4px 4px 0 #ff2bd6,
-        -3px -3px 0 #00eaff,
-        0 0 25px #ff2bd6;
+  font-size: clamp(2.5rem, 8vw, 5.5rem);
+  text-shadow:
+    4px 4px 0 var(--pink),
+    -3px -3px 0 var(--cyan),
+    0 0 25px var(--pink);
 }
 
 h2 {
-    font-size: 2rem;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  text-shadow: 0 0 14px var(--cyan);
+}
 
-    /* CHANGED: Added cyan glow to headings */
-    text-shadow: 0 0 14px #00eaff;
+h3 {
+  font-size: 1rem;
 }
 
 .subtitle,
-.info-screen p {
-    color: #a8bad0;
-    margin-bottom: 38px;
+.info-screen > p,
+.instructions,
+.status-line {
+  color: #a8bad0;
 }
 
 .menu-buttons {
-    width: min(100%, 340px);
-    margin: auto;
-    display: grid;
-    gap: 14px;
+  width: min(100%, 340px);
+  margin: 36px auto;
+  display: grid;
+  gap: 14px;
+}
+
+button,
+select {
+  font: inherit;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  color: #fff;
+  cursor: pointer;
 }
 
 button {
-    border: 0;
-    color: white;
-    font: inherit;
-    font-weight: bold;
-    letter-spacing: 0.08em;
-    cursor: pointer;
-
-    /* CHANGED: Added smooth neon hover transitions */
-    transition:
-        transform 0.15s,
-        background 0.15s,
-        box-shadow 0.15s;
+  border: 0;
+  transition:
+    0.15s transform,
+    0.15s background,
+    0.15s box-shadow;
 }
 
-/* CHANGED: Added pink neon hover effect */
-button:hover {
-    transform: translateY(-3px) scale(1.02);
-    background: #ff2bd6;
-    box-shadow:
-        0 0 18px #ff2bd6,
-        0 0 35px rgba(255, 43, 214, 0.55);
+button:hover:not(:disabled) {
+  transform: translateY(-3px);
+  background: var(--pink);
+  box-shadow:
+    0 0 18px var(--pink),
+    0 0 35px #ff2bd688;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .menu-button {
-    padding: 16px 20px;
-
-    /* CHANGED: Added cyan arcade border and glow */
-    border: 2px solid #00eaff;
-    border-radius: 4px;
-    background: #10265c;
-    box-shadow:
-        0 0 10px rgba(0, 234, 255, 0.55),
-        inset 0 0 12px rgba(0, 234, 255, 0.18);
+  padding: 15px 18px;
+  border: 2px solid var(--cyan);
+  border-radius: 4px;
+  background: #10265c;
+  box-shadow:
+    0 0 10px #00eaff88,
+    inset 0 0 12px #00eaff2e;
 }
 
-/* CHANGED: Made START green to stand out */
 .menu-button.primary {
-    border-color: #8dff3f;
-    background: #26733d;
-    color: #f5ffd9;
-    box-shadow:
-        0 0 12px rgba(141, 255, 63, 0.75),
-        inset 0 0 14px rgba(141, 255, 63, 0.25);
+  border-color: var(--green);
+  background: #26733d;
+  color: #f5ffd9;
+  box-shadow: 0 0 12px #8dff3fbb;
 }
 
-.game-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
+.small-button,
+.tab {
+  padding: 9px 12px;
+  border: 1px solid var(--cyan);
+  border-radius: 4px;
+  background: #10265c;
+  font-size: 0.72rem;
 }
 
-.game-header h2 {
-    margin: 0;
-    font-size: clamp(1.2rem, 3vw, 2rem);
+.game-header,
+.screen-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
-.small-button {
-    padding: 9px 12px;
+.game-header h2,
+.screen-heading h2 {
+  margin: 0;
+}
 
-    /* CHANGED: Styled small buttons with arcade colors */
-    border: 1px solid #00eaff;
-    border-radius: 4px;
-    background: #10265c;
-    font-size: 0.75rem;
+.setup-panel {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 10px auto 16px;
+}
+
+.setup-panel label,
+.difficulty-card {
+  color: #a8bad0;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+}
+
+.setup-panel select,
+.difficulty-card select {
+  margin-left: 5px;
+  padding: 7px;
+  border: 1px solid var(--cyan);
+  border-radius: 3px;
+  background: #111a40;
+  color: #fff;
 }
 
 .scoreboard {
-    display: flex;
-    justify-content: center;
-    gap: clamp(45px, 15vw, 160px);
-    margin-bottom: 16px;
+  display: flex;
+  justify-content: center;
+  gap: clamp(45px, 15vw, 160px);
+  margin-bottom: 16px;
 }
 
 .scoreboard div {
-    display: grid;
-    gap: 4px;
+  display: grid;
+  gap: 4px;
 }
 
 .scoreboard span {
-    color: #8fa6be;
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-}
-
-#playerName {
-    max-width: min(35vw, 240px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    letter-spacing: 0.02em;
+  color: #8fa6be;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
 }
 
 .scoreboard strong {
-    font-size: 2.3rem;
+  font-size: 2.3rem;
 }
 
 canvas {
-    display: block;
-    width: 100%;
-    max-width: 900px;
-    height: auto;
-    margin: auto;
-
-    /* CHANGED: Added cyan arcade border and glow */
-    border: 2px solid #00eaff;
-    background: #0b1727;
-    box-shadow: 0 0 18px rgba(0, 234, 255, 0.45);
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  margin: auto;
+  border: 2px solid var(--cyan);
+  background: #0b1727;
+  box-shadow: 0 0 18px #00eaff77;
 }
 
 .instructions {
-    color: #a8bad0;
-    font-size: 0.9rem;
+  font-size: 0.9rem;
 }
 
-/* CHANGED: Made keyboard controls pink and glowing */
 kbd {
-    padding: 3px 7px;
-    border-radius: 3px;
-    background: #ff2bd6;
-    color: white;
-    box-shadow: 0 0 8px #ff2bd6;
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: var(--pink);
+  box-shadow: 0 0 8px var(--pink);
 }
 
-.info-screen {
-    max-width: 600px;
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(210px, 1fr)
+  );
+  gap: 14px;
+  margin: 25px 0;
+  text-align: left;
 }
 
-.info-screen .menu-button {
-    margin-top: 12px;
+.upgrade-card,
+.custom-card,
+.difficulty-card,
+.stats-panel {
+  padding: 16px;
+  border: 1px solid #00eaff88;
+  border-radius: 5px;
+  background: var(--panel);
+  box-shadow: inset 0 0 15px #00eaff12;
+}
+
+.upgrade-card p,
+.custom-card p,
+.difficulty-card p {
+  color: #a8bad0;
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.level,
+.badge {
+  display: inline-block;
+  margin: 5px 0 12px;
+  color: var(--green);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.upgrade-card .small-button,
+.custom-card .small-button {
+  display: block;
+  margin-top: 12px;
+}
+
+.custom-card {
+  position: relative;
+  text-align: center;
+}
+
+.custom-card.equipped {
+  border-color: var(--green);
+  box-shadow: 0 0 13px #8dff3f66;
+}
+
+.preview {
+  display: grid;
+  height: 55px;
+  place-items: center;
+  color: var(--preview);
+  font-size: 2.7rem;
+  text-shadow: 0 0 18px var(--preview);
+}
+
+.custom-tabs,
+.leader-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin: 18px 0;
+}
+
+.tab.active {
+  background: var(--pink);
+  box-shadow: 0 0 12px var(--pink);
+}
+
+.leaderboard-table {
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.leader-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 100px 100px;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-left: 2px solid var(--cyan);
+  background: #11143a;
+  text-align: left;
+  font-size: 0.84rem;
+}
+
+.leader-head {
+  border-left: 0;
+  background: transparent;
+  color: #8fa6be;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+}
+
+.leader-row.mine {
+  border-color: var(--green);
+  background: #244d36;
+  animation: pulse 2s infinite;
+}
+
+.stats-panel {
+  margin-top: 18px;
+  color: #a8bad0;
+  text-align: left;
+}
+
+.stats-panel h3 {
+  color: #fff;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 16px #8dff3f66;
+  }
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 5;
+  padding: 12px 18px;
+  border: 1px solid var(--green);
+  border-radius: 4px;
+  background: #173b62;
+  box-shadow: 0 0 15px #8dff3f88;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 20px);
+  transition: 0.2s;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #05020dcc;
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(94vw, 480px);
+  padding: 30px;
+  border: 2px solid var(--cyan);
+  background: #121039;
+  box-shadow: 0 0 30px #00eaff88;
+  text-align: center;
+}
+
+.reward-text {
+  color: var(--green);
+  font-weight: bold;
+}
+
+.modal-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
 }
 
 @media (max-width: 600px) {
-    .app-shell {
-        min-height: 500px;
-        padding: 14px;
-    }
+  .app-shell {
+    padding: 14px;
+  }
 
-    .game-header {
-        align-items: flex-start;
-    }
+  .screen {
+    padding: 30px 0;
+  }
 
-    .game-header h2 {
-        text-align: center;
-    }
+  .game-header h2 {
+    font-size: 1.1rem;
+  }
+
+  .screen-heading {
+    align-items: flex-start;
+  }
+
+  .screen-heading h2 {
+    font-size: 1.15rem;
+  }
+
+  .leader-row {
+    grid-template-columns: 28px 1fr 55px 55px;
+    font-size: 0.7rem;
+  }
+
+  .setup-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .setup-panel label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .setup-panel label:last-child {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
 }
