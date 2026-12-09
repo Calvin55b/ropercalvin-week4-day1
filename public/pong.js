@@ -10,7 +10,6 @@ import {
   getDoc,
   setDoc,
   collection,
-  addDoc,
   query,
   orderBy,
   limit,
@@ -24,7 +23,6 @@ const canvas = $("gameCanvas");
 const ctx = canvas.getContext("2d");
 
 const LOCAL_KEY = "pongArenaProfileV2";
-const RECORDS_KEY = "pongArenaRecordsV2";
 
 const difficulties = {
   rookie: {
@@ -866,14 +864,6 @@ function completeMatch() {
     saveProfile();
   }
 
-  saveRecord({
-    value: player.score,
-    playerScore: player.score,
-    opponentScore: opponent.score,
-    difficulty: profile.selectedDifficulty,
-    gameMode
-  });
-
   $("matchSummary").textContent =
     `${playerWon ? "YOU WIN" : "MATCH LOST"} • ` +
     `${player.score} - ${opponent.score} • ` +
@@ -968,79 +958,41 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-function validRecord(record) {
-  return (
-    record.playerScore >= 0 &&
-    record.playerScore <= 11 &&
-    record.opponentScore >= 0 &&
-    record.opponentScore <= 11 &&
-    record.playerScore !== record.opponentScore &&
-    record.gameMode &&
-    record.userId
-  );
-}
-
-async function saveRecord(data) {
-  const record = {
-    ...data,
-    userId: user?.uid || "local",
-    displayName: (user?.displayName || "PLAYER").slice(0, 24),
-    createdAt: new Date().toISOString()
-  };
-
-  if (!validRecord(record)) {
-    return;
-  }
-
-  const records = JSON.parse(
-    localStorage.getItem(RECORDS_KEY) || "[]"
-  );
-
-  records.push(record);
-
-  localStorage.setItem(
-    RECORDS_KEY,
-    JSON.stringify(records.slice(-100))
-  );
-
-  if (db && user) {
-    try {
-      await addDoc(collection(db, "leaderboard"), {
-        ...record,
-        createdAt: serverTimestamp()
-      });
-    } catch (error) {
-      console.error("Could not save leaderboard record to Firestore:", error);
-      // Local record remains available if Firestore fails.
-    }
-  }
-}
-
 async function renderLeaderboard() {
   const state = $("leaderboardState");
   const table = $("leaderboardTable");
 
-  state.textContent = "LOADING RECORDS...";
+  if (!db) {
+    state.textContent = "CLOUD LEADERBOARD UNAVAILABLE";
+    table.innerHTML = "";
+    return;
+  }
 
-  let records = JSON.parse(
-    localStorage.getItem(RECORDS_KEY) || "[]"
-  );
+  state.textContent = "LOADING PLAYERS...";
 
-  if (db) {
-    try {
-      const snapshot = await getDocs(
-        query(
-          collection(db, "leaderboard"),
-          orderBy("createdAt", "desc"),
-          limit(100)
-        )
-      );
+  const statField = {
+    wins: "wins",
+    coins: "coins",
+    twoPlayerWins: "twoPlayerWins",
+    winRate: "winRate",
+    highestScore: "highestScore"
+  }[statTab] || "highestScore";
 
-      records = snapshot.docs.map((document) => document.data());
-    } catch (error) {
-      console.error("Could not load leaderboard from Firestore:", error);
-      // Use local records if Firestore is unavailable.
-    }
+  let records;
+  try {
+    const snapshot = await getDocs(
+      query(
+        collection(db, "playerLeaderboard"),
+        orderBy(statField, "desc"),
+        limit(10)
+      )
+    );
+    records = snapshot.docs.map((document) => document.data());
+  } catch (error) {
+    console.error("Could not load player leaderboard from Firestore:", error);
+    state.textContent = "COULD NOT LOAD PLAYER LEADERBOARD";
+    table.innerHTML = "";
+    return;
   }
 
   const valueForRecord = (record) => {
@@ -1060,17 +1012,12 @@ async function renderLeaderboard() {
       return Number(record.winRate || 0);
     }
 
-    return Number(record.value || record.playerScore || 0);
+    return Number(record.highestScore || 0);
   };
 
-  records.sort(
-    (first, second) =>
-      valueForRecord(second) - valueForRecord(first)
-  );
-
   state.textContent = records.length
-    ? "TOP 10 PLAYERS"
-    : "NO RECORDS YET — FINISH A MATCH TO APPEAR HERE";
+    ? "TOP 10 SIGNED-IN PLAYERS"
+    : "NO SIGNED-IN PLAYERS YET";
 
   table.innerHTML = records.length
     ? `
@@ -1078,7 +1025,7 @@ async function renderLeaderboard() {
         <span>#</span>
         <span>PLAYER</span>
         <span>STAT</span>
-        <span>MODE</span>
+        <span>GAMES</span>
       </div>
       ${
         records
@@ -1095,13 +1042,7 @@ async function renderLeaderboard() {
                   record.displayName || "PLAYER"
                 )}</span>
                 <b>${valueForRecord(record)}</b>
-                <span>
-                  ${
-                    record.gameMode === "local"
-                      ? "2P"
-                      : (record.difficulty || "CPU").toUpperCase()
-                  }
-                </span>
+                <span>${Number(record.gamesPlayed || 0)}</span>
               </div>
             `
           )
@@ -1154,14 +1095,34 @@ async function syncProfile() {
   }
 
   try {
+    const displayName = (user.displayName || "PLAYER").slice(0, 24);
+    const playerStats = {
+      userId: user.uid,
+      displayName,
+      highestScore: profile.highestScore,
+      wins: profile.wins,
+      losses: profile.losses,
+      gamesPlayed: profile.gamesPlayed,
+      twoPlayerWins: profile.twoPlayerWins,
+      coins: profile.coins,
+      winRate: profile.gamesPlayed
+        ? Number(((profile.wins / profile.gamesPlayed) * 100).toFixed(1))
+        : 0,
+      updatedAt: serverTimestamp()
+    };
+
     await setDoc(
       doc(db, "users", user.uid),
       {
         ...profile,
-        displayName: user.displayName || "PLAYER",
+        displayName,
         updatedAt: serverTimestamp()
       },
       { merge: true }
+    );
+    await setDoc(
+      doc(db, "playerLeaderboard", user.uid),
+      playerStats
     );
   } catch (error) {
     console.error("Could not sync profile to Firestore:", error);
@@ -1178,6 +1139,7 @@ try {
 
   onAuthStateChanged(auth, async (currentUser) => {
     user = currentUser;
+    $("authLink").hidden = Boolean(user);
 
     $("cloudStatus").textContent = user
       ? `SIGNED IN: ${(
@@ -1187,7 +1149,7 @@ try {
         )
           .split("@")[0]
           .toUpperCase()}`
-      : "LOCAL PROFILE READY";
+      : "SIGNED OUT — SIGN IN TO JOIN THE LEADERBOARD";
 
     if (user) {
       try {

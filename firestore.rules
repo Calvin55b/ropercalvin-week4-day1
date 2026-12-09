@@ -48,5 +48,55 @@ service cloud.firestore {
         ]
         && request.resource.data.gameMode in ['cpu', 'local'];
     }
+
+    match /playerLeaderboard/{userId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'userId',
+          'displayName',
+          'highestScore',
+          'wins',
+          'losses',
+          'gamesPlayed',
+          'twoPlayerWins',
+          'coins',
+          'winRate',
+          'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'userId',
+          'displayName',
+          'highestScore',
+          'wins',
+          'losses',
+          'gamesPlayed',
+          'twoPlayerWins',
+          'coins',
+          'winRate',
+          'updatedAt'
+        ])
+        && request.resource.data.userId == userId
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 24
+        && request.resource.data.highestScore is int
+        && request.resource.data.highestScore >= 0
+        && request.resource.data.wins is int
+        && request.resource.data.wins >= 0
+        && request.resource.data.losses is int
+        && request.resource.data.losses >= 0
+        && request.resource.data.gamesPlayed is int
+        && request.resource.data.gamesPlayed >= 0
+        && request.resource.data.twoPlayerWins is int
+        && request.resource.data.twoPlayerWins >= 0
+        && request.resource.data.coins is int
+        && request.resource.data.coins >= 0
+        && request.resource.data.winRate is number
+        && request.resource.data.winRate >= 0
+        && request.resource.data.winRate <= 100
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
   }
 }
