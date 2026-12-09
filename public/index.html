@@ -9,34 +9,15 @@
   <script src="config.js" defer></script>
   <script type="module" defer>
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-analytics.js";
     import {
       getAuth,
       onAuthStateChanged,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
-      signOut
+      signOut,
+      updateProfile
     } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-    const firebaseConfig = {
-
-  apiKey: "AIzaSyDOlQ7sbbVZWfTDj4m2saEkeyvoXFuZqSU",
-
-  authDomain: "ropercalvin-week4-day1.firebaseapp.com",
-
-  projectId: "ropercalvin-week4-day1",
-
-  storageBucket: "ropercalvin-week4-day1.firebasestorage.app",
-
-  messagingSenderId: "821566980998",
-
-  appId: "1:821566980998:web:c0737be50871225f75e207",
-
-  measurementId: "G-Y71Q5H86HZ"
-
-};
-
-    const app = initializeApp(firebaseConfig);
-    const analytics = getAnalytics(app);
+    const app = initializeApp(window.firebaseConfig);
     const auth = getAuth(app);
     const loginForm = document.getElementById('loginForm');
     const createAccountForm = document.getElementById('createAccountForm');
@@ -58,7 +39,11 @@
         'auth/wrong-password': 'The email or password is incorrect.',
         'auth/email-already-in-use': 'An account already exists for that email.',
         'auth/weak-password': 'Use a password with at least six characters.',
-        'auth/invalid-email': 'Enter a valid email address.'
+        'auth/invalid-email': 'Enter a valid email address.',
+        'auth/operation-not-allowed': 'Email and password accounts are disabled in Firebase Authentication.',
+        'auth/network-request-failed': 'Could not reach Firebase. Check your internet connection.',
+        'auth/unauthorized-domain': 'This site is not authorized in Firebase Authentication settings.',
+        'auth/too-many-requests': 'Too many attempts. Wait a while and try again.'
       };
       return errors[error.code] || 'Something went wrong. Please try again.';
     }
@@ -74,6 +59,7 @@
         await signInWithEmailAndPassword(auth, email, password);
         window.location.assign('pong.html');
       } catch (error) {
+        console.error('Sign-in failed:', error);
         showMessage(friendlyError(error), true);
       } finally {
         loginButton.disabled = false;
@@ -88,9 +74,12 @@
       try {
         const email = document.getElementById('createEmail').value.trim();
         const password = document.getElementById('createPassword').value;
-        await createUserWithEmailAndPassword(auth, email, password);
+        const displayName = document.getElementById('createDisplayName').value.trim();
+        const credential = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(credential.user, { displayName });
         window.location.assign('pong.html');
       } catch (error) {
+        console.error('Account creation failed:', error);
         showMessage(friendlyError(error), true);
       } finally {
         createAccountButton.disabled = false;
@@ -140,6 +129,9 @@
       <div class="auth-divider"><span>New here?</span></div>
 
       <form id="createAccountForm" class="auth-form">
+        <label for="createDisplayName">Username</label>
+        <input type="text" id="createDisplayName" autocomplete="nickname" minlength="2" maxlength="24" required>
+
         <label for="createEmail">Email address</label>
         <input type="email" id="createEmail" autocomplete="email" required>
 

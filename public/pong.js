@@ -251,8 +251,8 @@ const defaults = {
   twoPlayerWins: 0
 };
 
-let profile = loadProfile();
 let user = null;
+let profile = loadProfile();
 let db = null;
 
 let customTab = "balls";
@@ -296,15 +296,19 @@ function loadProfile() {
   try {
     return {
       ...structuredClone(defaults),
-      ...JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}")
+      ...JSON.parse(localStorage.getItem(profileStorageKey()) || "{}")
     };
   } catch {
     return structuredClone(defaults);
   }
 }
 
+function profileStorageKey(uid = user?.uid) {
+  return uid ? `${LOCAL_KEY}:${uid}` : LOCAL_KEY;
+}
+
 function saveProfile() {
-  localStorage.setItem(LOCAL_KEY, JSON.stringify(profile));
+  localStorage.setItem(profileStorageKey(), JSON.stringify(profile));
   updateCoins();
   syncProfile();
 }
@@ -1193,10 +1197,11 @@ try {
 
         if (snapshot.exists()) {
           profile = {
-            ...profile,
+            ...structuredClone(defaults),
             ...snapshot.data()
           };
         } else {
+          profile = loadProfile(currentUser.uid);
           await syncProfile();
         }
 
