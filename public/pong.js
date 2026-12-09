@@ -1005,7 +1005,8 @@ async function saveRecord(data) {
         ...record,
         createdAt: serverTimestamp()
       });
-    } catch {
+    } catch (error) {
+      console.error("Could not save leaderboard record to Firestore:", error);
       // Local record remains available if Firestore fails.
     }
   }
@@ -1032,7 +1033,8 @@ async function renderLeaderboard() {
       );
 
       records = snapshot.docs.map((document) => document.data());
-    } catch {
+    } catch (error) {
+      console.error("Could not load leaderboard from Firestore:", error);
       // Use local records if Firestore is unavailable.
     }
   }
@@ -1157,7 +1159,8 @@ async function syncProfile() {
       },
       { merge: true }
     );
-  } catch {
+  } catch (error) {
+    console.error("Could not sync profile to Firestore:", error);
     $("cloudStatus").textContent =
       "LOCAL MODE — CLOUD UNAVAILABLE";
   }
@@ -1198,7 +1201,8 @@ try {
         }
 
         saveProfile();
-      } catch {
+      } catch (error) {
+        console.error("Could not load profile from Firestore:", error);
         $("cloudStatus").textContent =
           "LOCAL MODE — CLOUD UNAVAILABLE";
       }
@@ -1207,7 +1211,9 @@ try {
     updateCoins();
     updateInstructions();
   });
-} catch {
+} catch (error) {
+  console.error("Could not initialize Firebase:", error);
+  $("cloudStatus").textContent = "LOCAL MODE — FIREBASE UNAVAILABLE";
   // Local-only mode remains available.
 }
 

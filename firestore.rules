@@ -8,17 +8,45 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if request.auth != null
         && request.auth.uid == userId;
-      allow create: if request.auth != null
-        && request.auth.uid == userId
-        && request.resource.data.keys().hasOnly(['highScore'])
-        && request.resource.data.highScore is int
-        && request.resource.data.highScore >= 0;
-      allow update: if request.auth != null
-        && request.auth.uid == userId
-        && request.resource.data.keys().hasOnly(['highScore'])
-        && request.resource.data.highScore is int
-        && request.resource.data.highScore >= resource.data.highScore;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId;
       allow delete: if false;
+    }
+
+    match /leaderboard/{recordId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly([
+          'userId',
+          'displayName',
+          'createdAt',
+          'value',
+          'playerScore',
+          'opponentScore',
+          'difficulty',
+          'gameMode'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 24
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.value is int
+        && request.resource.data.playerScore is int
+        && request.resource.data.playerScore >= 0
+        && request.resource.data.playerScore <= 11
+        && request.resource.data.opponentScore is int
+        && request.resource.data.opponentScore >= 0
+        && request.resource.data.opponentScore <= 11
+        && request.resource.data.playerScore != request.resource.data.opponentScore
+        && request.resource.data.value == request.resource.data.playerScore
+        && request.resource.data.difficulty in [
+          'rookie',
+          'amateur',
+          'pro',
+          'expert',
+          'master'
+        ]
+        && request.resource.data.gameMode in ['cpu', 'local'];
     }
   }
 }
